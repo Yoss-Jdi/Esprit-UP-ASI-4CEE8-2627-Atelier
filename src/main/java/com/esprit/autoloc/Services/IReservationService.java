@@ -1,17 +1,20 @@
 package com.esprit.autoloc.Services;
 
 import java.util.List;
-import com.esprit.autoloc.Entities.Reservation;
+import java.time.LocalDate;
+import com.esprit.autoloc.dto.ReservationDTO;
 
 public interface IReservationService {
 
-    Reservation create(Reservation reservation);
+    ReservationDTO create(ReservationDTO reservationDTO);
 
-    Reservation findById(Long id);
+    ReservationDTO findById(Long id);
 
-    List<Reservation> findAll();
+    List<ReservationDTO> findAll();
 
-    Reservation update(Long id, Reservation reservation);
+    List<ReservationDTO> findByDateDebutAfter(LocalDate dateDebut);
+
+    ReservationDTO update(Long id, ReservationDTO reservationDTO);
 
     void deleteById(Long id);
 }

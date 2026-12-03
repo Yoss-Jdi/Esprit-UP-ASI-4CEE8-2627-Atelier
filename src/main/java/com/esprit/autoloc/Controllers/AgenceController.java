@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import com.esprit.autoloc.Entities.Agence;
+import com.esprit.autoloc.dto.AgenceDTO;
 import com.esprit.autoloc.Services.IAgenceService;
 
 @RestController
@@ -31,7 +31,7 @@ public class AgenceController {
     @Operation(summary = "Lister les agences")
     @ApiResponse(responseCode = "200", description = "Liste retournée")
     @GetMapping
-    public List<Agence> findAll() {
+    public List<AgenceDTO> findAll() {
         return agenceService.findAll();
     }
 
@@ -40,7 +40,7 @@ public class AgenceController {
     @ApiResponse(responseCode = "404", description = "Ressource introuvable")
 
     @GetMapping("/{id}")
-    public Agence findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public AgenceDTO findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return agenceService.findById(id);
     }
 
@@ -51,8 +51,8 @@ public class AgenceController {
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Agence create(@RequestBody Agence agence) {
-        return agenceService.create(agence);
+    public AgenceDTO create(@RequestBody AgenceDTO agenceDTO) {
+        return agenceService.create(agenceDTO);
     }
 
     @Operation(summary = "Modifier une agence")
@@ -62,9 +62,9 @@ public class AgenceController {
             @ApiResponse(responseCode = "400", description = "Données invalides")
     })
     @PutMapping("/{id}")
-    public Agence update(@Parameter(description = "Identifiant") @PathVariable Long id,
-                        @RequestBody Agence agence) {
-        return agenceService.update(id, agence);
+    public AgenceDTO update(@Parameter(description = "Identifiant") @PathVariable Long id,
+                        @RequestBody AgenceDTO agenceDTO) {
+        return agenceService.update(id, agenceDTO);
     }
 
     @Operation(summary = "Supprimer une agence")

@@ -4,6 +4,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.esprit.autoloc.Entities.Client;
+import com.esprit.autoloc.dto.ClientDTO;
 import com.esprit.autoloc.exception.ResourceNotFoundException;
 import com.esprit.autoloc.Repositories.IClientRepository;
 
@@ -12,39 +13,44 @@ import com.esprit.autoloc.Repositories.IClientRepository;
 public class ClientServiceImpl implements IClientService {
 
     private final IClientRepository clientRepository;
+    private final ClientMapper clientMapper;
 
     @Override
-    public Client create(Client client) {
+    public ClientDTO create(ClientDTO clientDTO) {
+        Client client = clientMapper.convertToEntity(clientDTO);
         if (client.getIdClient() != null) {
             throw new IllegalArgumentException(
                     "Un nouveau client ne doit pas avoir d'identifiant");
         }
         valider(client);
-        return clientRepository.save(client);
+        return clientMapper.convertToDTO(clientRepository.save(client));
     }
 
     @Override
-    public Client findById(Long id) {
+    public ClientDTO findById(Long id) {
         return clientRepository.findById(id)
+                .map(clientMapper::convertToDTO)
                 .orElseThrow(() -> new ResourceNotFoundException("Client", id));
     }
 
     @Override
-    public List<Client> findAll() {
-        return clientRepository.findAll();
+    public List<ClientDTO> findAll() {
+        return clientRepository.findAll().stream().map(clientMapper::convertToDTO).toList();
     }
 
     @Override
-    public Client update(Long id, Client client) {
+    public ClientDTO update(Long id, ClientDTO clientDTO) {
+        Client client = clientMapper.convertToEntity(clientDTO);
         valider(client);
-        Client existant = findById(id);
+        Client existant = clientRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Client", id));
         existant.setNom(client.getNom());
         existant.setPrenom(client.getPrenom());
         existant.setEmail(client.getEmail());
         existant.setTelephone(client.getTelephone());
         existant.setNumPermis(client.getNumPermis());
         existant.setDateInscription(client.getDateInscription());
-        return clientRepository.save(existant);
+        return clientMapper.convertToDTO(clientRepository.save(existant));
     }
 
     @Override

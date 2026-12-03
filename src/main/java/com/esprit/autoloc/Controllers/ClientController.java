@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import com.esprit.autoloc.Entities.Client;
+import com.esprit.autoloc.dto.ClientDTO;
 import com.esprit.autoloc.Services.IClientService;
 
 @RestController
@@ -31,7 +31,7 @@ public class ClientController {
     @Operation(summary = "Lister les clients")
     @ApiResponse(responseCode = "200", description = "Liste retournée")
     @GetMapping
-    public List<Client> findAll() {
+    public List<ClientDTO> findAll() {
         return clientService.findAll();
     }
 
@@ -41,7 +41,7 @@ public class ClientController {
             @ApiResponse(responseCode = "404", description = "Ressource introuvable")
     })
     @GetMapping("/{id}")
-    public Client findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public ClientDTO findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return clientService.findById(id);
     }
 
@@ -52,8 +52,8 @@ public class ClientController {
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Client create(@RequestBody Client client) {
-        return clientService.create(client);
+    public ClientDTO create(@RequestBody ClientDTO clientDTO) {
+        return clientService.create(clientDTO);
     }
 
     @Operation(summary = "Modifier un client")
@@ -63,9 +63,9 @@ public class ClientController {
             @ApiResponse(responseCode = "400", description = "Données invalides")
     })
     @PutMapping("/{id}")
-    public Client update(@Parameter(description = "Identifiant") @PathVariable Long id,
-                        @RequestBody Client client) {
-        return clientService.update(id, client);
+    public ClientDTO update(@Parameter(description = "Identifiant") @PathVariable Long id,
+                        @RequestBody ClientDTO clientDTO) {
+        return clientService.update(id, clientDTO);
     }
 
     @Operation(summary = "Supprimer un client")

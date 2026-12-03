@@ -46,8 +46,14 @@ Les tables sont générées automatiquement au démarrage par Hibernate.
 
 ```
 src/main/java/com/esprit/autoloc/
-├── domain/         # entités JPA et énumérations
-├── repositories/
-├── services/
-└── controllers/
+├── Entities/       # entités JPA et énumérations
+├── Repositories/
+├── Services/       # contrats de service, implémentations et mappeurs
+├── Controllers/
+└── dto/            # un DTO partagé par entité
 ```
+
+Les contrôleurs et services utilisent les DTOs (`AgenceDTO`, `ClientDTO`, etc.) plutôt
+que d'exposer directement les entités JPA. Chaque entité possède un mappeur dans
+`Services`, avec les conversions `convertToDTO` et `convertToEntity`. Les relations
+exposées par les DTOs sont représentées par des identifiants plutôt que par des entités.

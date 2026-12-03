@@ -4,44 +4,59 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.esprit.autoloc.Entities.Maintenance;
+import com.esprit.autoloc.Entities.Vehicule;
+import com.esprit.autoloc.dto.MaintenanceDTO;
 import com.esprit.autoloc.exception.ResourceNotFoundException;
 import com.esprit.autoloc.Repositories.IMaintenanceRepository;
+import com.esprit.autoloc.Repositories.IVehiculeRepository;
 
 @Service
 @RequiredArgsConstructor
 public class MaintenanceServiceImpl implements IMaintenanceService {
 
     private final IMaintenanceRepository maintenanceRepository;
+    private final IVehiculeRepository vehiculeRepository;
+    private final MaintenanceMapper maintenanceMapper;
 
     @Override
-    public Maintenance create(Maintenance maintenance) {
+    public MaintenanceDTO create(MaintenanceDTO maintenanceDTO) {
+        Maintenance maintenance = maintenanceMapper.convertToEntity(maintenanceDTO);
         if (maintenance.getIdMaintenance() != null) {
             throw new IllegalArgumentException(
                     "Un nouveau maintenance ne doit pas avoir d'identifiant");
         }
+        if (maintenance.getVehicule() != null) {
+            Long vehiculeId = maintenance.getVehicule().getIdVehicule();
+            Vehicule vehicule = vehiculeRepository.findById(vehiculeId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Vehicule", vehiculeId));
+            maintenance.setVehicule(vehicule);
+        }
         valider(maintenance);
-        return maintenanceRepository.save(maintenance);
+        return maintenanceMapper.convertToDTO(maintenanceRepository.save(maintenance));
     }
 
     @Override
-    public Maintenance findById(Long id) {
+    public MaintenanceDTO findById(Long id) {
         return maintenanceRepository.findById(id)
+                .map(maintenanceMapper::convertToDTO)
                 .orElseThrow(() -> new ResourceNotFoundException("Maintenance", id));
     }
 
     @Override
-    public List<Maintenance> findAll() {
-        return maintenanceRepository.findAll();
+    public List<MaintenanceDTO> findAll() {
+        return maintenanceRepository.findAll().stream().map(maintenanceMapper::convertToDTO).toList();
     }
 
     @Override
-    public Maintenance update(Long id, Maintenance maintenance) {
+    public MaintenanceDTO update(Long id, MaintenanceDTO maintenanceDTO) {
+        Maintenance maintenance = maintenanceMapper.convertToEntity(maintenanceDTO);
         valider(maintenance);
-        Maintenance existant = findById(id);
+        Maintenance existant = maintenanceRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Maintenance", id));
         existant.setDateDebut(maintenance.getDateDebut());
         existant.setDateFin(maintenance.getDateFin());
         existant.setDescription(maintenance.getDescription());
-        return maintenanceRepository.save(existant);
+        return maintenanceMapper.convertToDTO(maintenanceRepository.save(existant));
     }
 
     @Override

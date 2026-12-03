@@ -15,6 +15,7 @@ public class Employe {
     @Enumerated(EnumType.STRING)
     private RoleEmploye role;
 
-    @ManyToOne
-    Agence agence;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_agence")   // nullable : un employé peut être désaffecté
+    private Agence agence;
 }

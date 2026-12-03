@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import com.esprit.autoloc.Entities.Employe;
+import com.esprit.autoloc.dto.EmployeDTO;
 import com.esprit.autoloc.Services.IEmployeService;
 
 @RestController
@@ -31,7 +31,7 @@ public class EmployeController {
     @Operation(summary = "Lister les employés")
     @ApiResponse(responseCode = "200", description = "Liste retournée")
     @GetMapping
-    public List<Employe> findAll() {
+    public List<EmployeDTO> findAll() {
         return employeService.findAll();
     }
 
@@ -41,7 +41,7 @@ public class EmployeController {
             @ApiResponse(responseCode = "404", description = "Ressource introuvable")
     })
     @GetMapping("/{id}")
-    public Employe findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public EmployeDTO findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return employeService.findById(id);
     }
 
@@ -52,8 +52,8 @@ public class EmployeController {
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Employe create(@RequestBody Employe employe) {
-        return employeService.create(employe);
+    public EmployeDTO create(@RequestBody EmployeDTO employeDTO) {
+        return employeService.create(employeDTO);
     }
 
     @Operation(summary = "Modifier un employé")
@@ -63,9 +63,9 @@ public class EmployeController {
             @ApiResponse(responseCode = "400", description = "Données invalides")
     })
     @PutMapping("/{id}")
-    public Employe update(@Parameter(description = "Identifiant") @PathVariable Long id,
-                        @RequestBody Employe employe) {
-        return employeService.update(id, employe);
+    public EmployeDTO update(@Parameter(description = "Identifiant") @PathVariable Long id,
+                        @RequestBody EmployeDTO employeDTO) {
+        return employeService.update(id, employeDTO);
     }
 
     @Operation(summary = "Supprimer un employé")
@@ -77,5 +77,15 @@ public class EmployeController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         employeService.deleteById(id);
+    }
+
+    @PutMapping("/{idEmploye}/agence/{idAgence}")
+    public EmployeDTO affecter(@PathVariable Long idEmploye, @PathVariable Long idAgence) {
+        return employeService.affecterEmploye(idEmploye, idAgence);
+    }
+
+    @DeleteMapping("/{idEmploye}/agence")
+    public EmployeDTO desaffecter(@PathVariable Long idEmploye) {
+        return employeService.desaffecterEmploye(idEmploye);
     }
 }

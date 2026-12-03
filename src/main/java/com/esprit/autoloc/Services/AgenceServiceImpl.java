@@ -4,6 +4,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.esprit.autoloc.Entities.Agence;
+import com.esprit.autoloc.dto.AgenceDTO;
 import com.esprit.autoloc.exception.ResourceNotFoundException;
 import com.esprit.autoloc.Repositories.IAgenceRepository;
 
@@ -12,37 +13,42 @@ import com.esprit.autoloc.Repositories.IAgenceRepository;
 public class AgenceServiceImpl implements IAgenceService {
 
     private final IAgenceRepository agenceRepository;
+    private final AgenceMapper agenceMapper;
 
     @Override
-    public Agence create(Agence agence) {
+    public AgenceDTO create(AgenceDTO agenceDTO) {
+        Agence agence = agenceMapper.convertToEntity(agenceDTO);
         if (agence.getIdAgence() != null) {
             throw new IllegalArgumentException(
                     "Un nouveau agence ne doit pas avoir d'identifiant");
         }
         valider(agence);
-        return agenceRepository.save(agence);
+        return agenceMapper.convertToDTO(agenceRepository.save(agence));
     }
 
     @Override
-    public Agence findById(Long id) {
+    public AgenceDTO findById(Long id) {
         return agenceRepository.findById(id)
+                .map(agenceMapper::convertToDTO)
                 .orElseThrow(() -> new ResourceNotFoundException("Agence", id));
     }
 
     @Override
-    public List<Agence> findAll() {
-        return agenceRepository.findAll();
+    public List<AgenceDTO> findAll() {
+        return agenceRepository.findAll().stream().map(agenceMapper::convertToDTO).toList();
     }
 
     @Override
-    public Agence update(Long id, Agence agence) {
+    public AgenceDTO update(Long id, AgenceDTO agenceDTO) {
+        Agence agence = agenceMapper.convertToEntity(agenceDTO);
         valider(agence);
-        Agence existant = findById(id);
+        Agence existant = agenceRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Agence", id));
         existant.setNom(agence.getNom());
         existant.setVille(agence.getVille());
         existant.setAdresse(agence.getAdresse());
         existant.setTelephone(agence.getTelephone());
-        return agenceRepository.save(existant);
+        return agenceMapper.convertToDTO(agenceRepository.save(existant));
     }
 
     @Override

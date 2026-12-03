@@ -5,9 +5,11 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,9 +17,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import com.esprit.autoloc.Entities.Reservation;
+import com.esprit.autoloc.dto.ReservationDTO;
 import com.esprit.autoloc.Services.IReservationService;
 
 @RestController
@@ -31,8 +34,15 @@ public class ReservationController {
     @Operation(summary = "Lister les réservations")
     @ApiResponse(responseCode = "200", description = "Liste retournée")
     @GetMapping
-    public List<Reservation> findAll() {
+    public List<ReservationDTO> findAll() {
         return reservationService.findAll();
+    }
+
+    @Operation(summary = "Rechercher les réservations après une date de début")
+    @GetMapping("/after-start-date")
+    public ResponseEntity<List<ReservationDTO>> findByDateDebutAfter(
+            @RequestParam LocalDate dateDebut) {
+        return ResponseEntity.ok(reservationService.findByDateDebutAfter(dateDebut));
     }
 
     @Operation(summary = "Consulter une réservation")
@@ -41,7 +51,7 @@ public class ReservationController {
             @ApiResponse(responseCode = "404", description = "Ressource introuvable")
     })
     @GetMapping("/{id}")
-    public Reservation findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public ReservationDTO findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return reservationService.findById(id);
     }
 
@@ -52,8 +62,8 @@ public class ReservationController {
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Reservation create(@RequestBody Reservation reservation) {
-        return reservationService.create(reservation);
+    public ReservationDTO create(@RequestBody ReservationDTO reservationDTO) {
+        return reservationService.create(reservationDTO);
     }
 
     @Operation(summary = "Modifier une réservation")
@@ -63,9 +73,9 @@ public class ReservationController {
             @ApiResponse(responseCode = "400", description = "Données invalides")
     })
     @PutMapping("/{id}")
-    public Reservation update(@Parameter(description = "Identifiant") @PathVariable Long id,
-                        @RequestBody Reservation reservation) {
-        return reservationService.update(id, reservation);
+    public ReservationDTO update(@Parameter(description = "Identifiant") @PathVariable Long id,
+                        @RequestBody ReservationDTO reservationDTO) {
+        return reservationService.update(id, reservationDTO);
     }
 
     @Operation(summary = "Supprimer une réservation")

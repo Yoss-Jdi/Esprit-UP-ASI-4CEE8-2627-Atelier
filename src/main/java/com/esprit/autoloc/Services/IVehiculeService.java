@@ -1,17 +1,34 @@
 package com.esprit.autoloc.Services;
 
 import java.util.List;
-import com.esprit.autoloc.Entities.Vehicule;
+import java.math.BigDecimal;
+import com.esprit.autoloc.dto.VehiculeDTO;
 
 public interface IVehiculeService {
 
-    Vehicule create(Vehicule vehicule);
+    VehiculeDTO create(VehiculeDTO vehiculeDTO);
 
-    Vehicule findById(Long id);
+    VehiculeDTO findById(Long id);
 
-    List<Vehicule> findAll();
+    List<VehiculeDTO> findAll();
 
-    Vehicule update(Long id, Vehicule vehicule);
+    List<VehiculeDTO> findByMarque(String marque);
+
+    List<VehiculeDTO> findByMarqueContaining(String marque);
+
+    List<VehiculeDTO> findByTarifJournalierGreaterThan(BigDecimal tarifJournalier);
+
+    List<VehiculeDTO> findByMarqueAndStatutDisponible(String marque);
+
+    List<VehiculeDTO> findAvailableOrderByTarifJournalierAsc();
+
+    VehiculeDTO update(Long id, VehiculeDTO vehiculeDTO);
 
     void deleteById(Long id);
+
+    VehiculeDTO affecterVehicule(Long idVehicule, Long idAgence);
+
+    VehiculeDTO affecterEquipement(Long idVehicule, Long idEquipement);
+
+    VehiculeDTO desaffecterEquipement(Long idVehicule, Long idEquipement);
 }

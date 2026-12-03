@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import com.esprit.autoloc.Entities.Equipement;
+import com.esprit.autoloc.dto.EquipementDTO;
 import com.esprit.autoloc.Services.IEquipementService;
 
 @RestController
@@ -31,7 +31,7 @@ public class EquipementController {
     @Operation(summary = "Lister les équipements")
     @ApiResponse(responseCode = "200", description = "Liste retournée")
     @GetMapping
-    public List<Equipement> findAll() {
+    public List<EquipementDTO> findAll() {
         return equipementService.findAll();
     }
 
@@ -41,7 +41,7 @@ public class EquipementController {
             @ApiResponse(responseCode = "404", description = "Ressource introuvable")
     })
     @GetMapping("/{id}")
-    public Equipement findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public EquipementDTO findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return equipementService.findById(id);
     }
 
@@ -52,8 +52,8 @@ public class EquipementController {
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Equipement create(@RequestBody Equipement equipement) {
-        return equipementService.create(equipement);
+    public EquipementDTO create(@RequestBody EquipementDTO equipementDTO) {
+        return equipementService.create(equipementDTO);
     }
 
     @Operation(summary = "Modifier un équipement")
@@ -63,9 +63,9 @@ public class EquipementController {
             @ApiResponse(responseCode = "400", description = "Données invalides")
     })
     @PutMapping("/{id}")
-    public Equipement update(@Parameter(description = "Identifiant") @PathVariable Long id,
-                        @RequestBody Equipement equipement) {
-        return equipementService.update(id, equipement);
+    public EquipementDTO update(@Parameter(description = "Identifiant") @PathVariable Long id,
+                        @RequestBody EquipementDTO equipementDTO) {
+        return equipementService.update(id, equipementDTO);
     }
 
     @Operation(summary = "Supprimer un équipement")

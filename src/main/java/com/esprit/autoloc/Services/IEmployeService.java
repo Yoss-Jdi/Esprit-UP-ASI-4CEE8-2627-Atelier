@@ -1,17 +1,21 @@
 package com.esprit.autoloc.Services;
 
 import java.util.List;
-import com.esprit.autoloc.Entities.Employe;
+import com.esprit.autoloc.dto.EmployeDTO;
 
 public interface IEmployeService {
 
-    Employe create(Employe employe);
+    EmployeDTO create(EmployeDTO employeDTO);
 
-    Employe findById(Long id);
+    EmployeDTO findById(Long id);
 
-    List<Employe> findAll();
+    List<EmployeDTO> findAll();
 
-    Employe update(Long id, Employe employe);
+    EmployeDTO update(Long id, EmployeDTO employeDTO);
 
     void deleteById(Long id);
+
+    EmployeDTO desaffecterEmploye(Long idEmploye);
+
+    EmployeDTO affecterEmploye(Long idEmploye, Long idAgence);
 }

@@ -4,6 +4,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.esprit.autoloc.Entities.Equipement;
+import com.esprit.autoloc.dto.EquipementDTO;
 import com.esprit.autoloc.exception.ResourceNotFoundException;
 import com.esprit.autoloc.Repositories.IEquipementRepository;
 
@@ -12,34 +13,39 @@ import com.esprit.autoloc.Repositories.IEquipementRepository;
 public class EquipementServiceImpl implements IEquipementService {
 
     private final IEquipementRepository equipementRepository;
+    private final EquipementMapper equipementMapper;
 
     @Override
-    public Equipement create(Equipement equipement) {
+    public EquipementDTO create(EquipementDTO equipementDTO) {
+        Equipement equipement = equipementMapper.convertToEntity(equipementDTO);
         if (equipement.getIdEquipement() != null) {
             throw new IllegalArgumentException(
                     "Un nouveau equipement ne doit pas avoir d'identifiant");
         }
         valider(equipement);
-        return equipementRepository.save(equipement);
+        return equipementMapper.convertToDTO(equipementRepository.save(equipement));
     }
 
     @Override
-    public Equipement findById(Long id) {
+    public EquipementDTO findById(Long id) {
         return equipementRepository.findById(id)
+                .map(equipementMapper::convertToDTO)
                 .orElseThrow(() -> new ResourceNotFoundException("Equipement", id));
     }
 
     @Override
-    public List<Equipement> findAll() {
-        return equipementRepository.findAll();
+    public List<EquipementDTO> findAll() {
+        return equipementRepository.findAll().stream().map(equipementMapper::convertToDTO).toList();
     }
 
     @Override
-    public Equipement update(Long id, Equipement equipement) {
+    public EquipementDTO update(Long id, EquipementDTO equipementDTO) {
+        Equipement equipement = equipementMapper.convertToEntity(equipementDTO);
         valider(equipement);
-        Equipement existant = findById(id);
+        Equipement existant = equipementRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipement", id));
         existant.setLibelle(equipement.getLibelle());
-        return equipementRepository.save(existant);
+        return equipementMapper.convertToDTO(equipementRepository.save(existant));
     }
 
     @Override

@@ -1,9 +1,11 @@
 package com.esprit.autoloc.Services;
 
 import java.util.List;
+import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.esprit.autoloc.Entities.Reservation;
+import com.esprit.autoloc.dto.ReservationDTO;
 import com.esprit.autoloc.exception.ResourceNotFoundException;
 import com.esprit.autoloc.Repositories.IReservationRepository;
 
@@ -12,36 +14,47 @@ import com.esprit.autoloc.Repositories.IReservationRepository;
 public class ReservationServiceImpl implements IReservationService {
 
     private final IReservationRepository reservationRepository;
+    private final ReservationMapper reservationMapper;
 
     @Override
-    public Reservation create(Reservation reservation) {
+    public ReservationDTO create(ReservationDTO reservationDTO) {
+        Reservation reservation = reservationMapper.convertToEntity(reservationDTO);
         if (reservation.getIdReservation() != null) {
             throw new IllegalArgumentException(
                     "Un nouveau reservation ne doit pas avoir d'identifiant");
         }
         valider(reservation);
-        return reservationRepository.save(reservation);
+        return reservationMapper.convertToDTO(reservationRepository.save(reservation));
     }
 
     @Override
-    public Reservation findById(Long id) {
+    public ReservationDTO findById(Long id) {
         return reservationRepository.findById(id)
+                .map(reservationMapper::convertToDTO)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", id));
     }
 
     @Override
-    public List<Reservation> findAll() {
-        return reservationRepository.findAll();
+    public List<ReservationDTO> findAll() {
+        return reservationRepository.findAll().stream().map(reservationMapper::convertToDTO).toList();
     }
 
     @Override
-    public Reservation update(Long id, Reservation reservation) {
+    public List<ReservationDTO> findByDateDebutAfter(LocalDate dateDebut) {
+        return reservationRepository.findByDateDebutAfter(dateDebut).stream()
+                .map(reservationMapper::convertToDTO).toList();
+    }
+
+    @Override
+    public ReservationDTO update(Long id, ReservationDTO reservationDTO) {
+        Reservation reservation = reservationMapper.convertToEntity(reservationDTO);
         valider(reservation);
-        Reservation existant = findById(id);
+        Reservation existant = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation", id));
         existant.setDateDebut(reservation.getDateDebut());
         existant.setDateFin(reservation.getDateFin());
         existant.setStatut(reservation.getStatut());
-        return reservationRepository.save(existant);
+        return reservationMapper.convertToDTO(reservationRepository.save(existant));
     }
 
     @Override

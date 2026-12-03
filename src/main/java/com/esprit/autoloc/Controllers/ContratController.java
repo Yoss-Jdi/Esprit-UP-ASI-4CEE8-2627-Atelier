@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import com.esprit.autoloc.Entities.Contrat;
+import com.esprit.autoloc.dto.ContratDTO;
 import com.esprit.autoloc.Services.IContratService;
 
 @RestController
@@ -31,7 +31,7 @@ public class ContratController {
     @Operation(summary = "Lister les contrats")
     @ApiResponse(responseCode = "200", description = "Liste retournée")
     @GetMapping
-    public List<Contrat> findAll() {
+    public List<ContratDTO> findAll() {
         return contratService.findAll();
     }
 
@@ -41,7 +41,7 @@ public class ContratController {
             @ApiResponse(responseCode = "404", description = "Ressource introuvable")
     })
     @GetMapping("/{id}")
-    public Contrat findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public ContratDTO findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return contratService.findById(id);
     }
 
@@ -52,8 +52,8 @@ public class ContratController {
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Contrat create(@RequestBody Contrat contrat) {
-        return contratService.create(contrat);
+    public ContratDTO create(@RequestBody ContratDTO contratDTO) {
+        return contratService.create(contratDTO);
     }
 
     @Operation(summary = "Modifier un contrat")
@@ -63,9 +63,9 @@ public class ContratController {
             @ApiResponse(responseCode = "400", description = "Données invalides")
     })
     @PutMapping("/{id}")
-    public Contrat update(@Parameter(description = "Identifiant") @PathVariable Long id,
-                        @RequestBody Contrat contrat) {
-        return contratService.update(id, contrat);
+    public ContratDTO update(@Parameter(description = "Identifiant") @PathVariable Long id,
+                        @RequestBody ContratDTO contratDTO) {
+        return contratService.update(id, contratDTO);
     }
 
     @Operation(summary = "Supprimer un contrat")
